@@ -1,6 +1,8 @@
-# Tech Practice Journal 1.0.0
+# Tech Practice Journal 1.1.0
 
 面向 AI 协作开发的个人技术实践手记。标准 Agent Skills 目录，无需安装第三方 Skill 或运行脚本。默认中文输出。
+
+默认读者是有工程背景的新手：文章按「现象 → 病因 → 转向 → 方案 → 验收 → 教训」来写，证据和提交索引留在同一篇附录里。它仍然区分已验证、用户陈述、推断和待验证。
 
 ## 安装
 
@@ -19,12 +21,17 @@ Windows 的 `~` 对应 PowerShell `$HOME`。macOS/Linux 使用终端 `~`。如�
 - `使用 tech-practice-journal deep，复盘本次 WebSocket 断线重连功能，结合当前对话与实际代码。`
 - `使用 tech-practice-journal quick，只做 Markdown 速记。`
 - `使用 tech-practice-journal publish，将本次记录另存为脱敏公开版。`
+- `使用 tech-practice-journal，这篇只要验收记录，不要另写一篇叙事全文。`
 
 在 Codex 中可通过技能选择器或 `$tech-practice-journal` 调用（若客户端支持）；Cursor 中通过 `/` 菜单选择；Claude Code 可尝试 `/tech-practice-journal`。优先在实现功能的原会话中调用。如果换会话，需提供相关记录、commit 范围或 checkpoint。Skill 不会自行获取不可访问的聊天历史，也不会自动保存过程。
 
 ## 产出
 
-默认保存于当前仓库 `docs/tech-journal/`，也可明确指定私人知识库路径（需要 IDE 具备写入权限）。Markdown 是主稿，HTML 是离线阅读版。企业项目注意仓库与公司信息管理规范，默认不提交或发布。示例为虚构的教学案例，不代表真实项目状态。
+默认保存于当前仓库 `docs/tech-journal/`，也可明确指定私人知识库路径（需要 IDE 具备写入权限）。一次实践默认一篇叙事版：`article.md` 是主稿，`article.html` 是离线阅读版。提交号和文件链接在文末附录。
+
+只有明确要求验收记录时，才使用更密的验收形态。该任务还没有主稿时，验收记录就写在 `article.md`。叙事主稿已经存在时，另存 `article.acceptance.md`，不覆盖原文件，也不把正文再抄一遍。用户要求改写已有主稿时，先把原文复制为 `article.acceptance.md`（用户认定它是验收记录）或 `article.previous.md`（不是验收记录），再写新主稿。本 skill 不会因为版本更新去改写已经保存的文章。
+
+企业项目注意仓库与公司信息管理规范，默认不提交或发布。示例为虚构的教学案例，不代表真实项目状态。
 
 ## 设计参考
 
@@ -37,4 +44,4 @@ Windows 的 `~` 对应 PowerShell `$HOME`。macOS/Linux 使用终端 `~`。如�
 
 ## 验收提示
 
-首次使用后检查：文章是否真实反映当时的决策；是否引用实际代码；未测量收益是否明确标注；HTML 是否无需联网显示图表；业务代码是否保持不变。Skill 是指令集，不保证所有模型每次完美执行，必要时要求按交付检查表复核。
+首次使用后检查：文章是否从用户可见的现象写起，而不是按内部里程碑编号流水账；首次术语有没有一句人话；被否掉的路线有没有证据；测试环境的结果有没有被写成可以上线；HTML 是否无需联网显示图表；已有文章是否保持原样；业务代码是否保持不变。Skill 是指令集，不保证所有模型每次完美执行，必要时要求按交付检查表复核。

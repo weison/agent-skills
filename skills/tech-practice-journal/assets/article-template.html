@@ -1,17 +1,207 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>技术实践手记</title>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>技术实践手记</title>
 <style>
-:root{color-scheme:light;--ink:#17293a;--muted:#536474;--line:#dce3e8;--accent:#176d73;--paper:#faf9f6;--white:#fff}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.8 system-ui,-apple-system,"Microsoft YaHei",sans-serif}a{color:var(--accent);text-underline-offset:3px}header{padding:56px 24px 36px;background:#173846;color:#fff}header .inner,main{max-width:960px;margin:auto}header p{color:#d5e6e7;max-width:780px}h1{font-size:clamp(28px,5vw,48px);line-height:1.25;margin:12px 0 20px;letter-spacing:-.035em}h2{font-size:26px;line-height:1.4;margin:48px 0 16px;border-bottom:1px solid var(--line);padding-bottom:10px}h3{font-size:20px;margin-top:30px}main{padding:24px 24px 64px}.eyebrow{font-size:12px;letter-spacing:.15em;text-transform:uppercase;font-weight:750}.meta{font-size:13px;letter-spacing:.04em}nav{padding:16px 0 24px;border-bottom:1px solid var(--line)}nav a{display:inline-block;margin:4px 18px 4px 0;font-size:14px}.lead{font-size:19px;line-height:1.7}.callout{border-left:4px solid var(--accent);padding:12px 18px;background:#eaf3f1;margin:20px 0}.risk{border-color:#a65b18;background:#fff1df}pre{overflow:auto;background:#182b36;color:#e7f2f3;padding:20px;border-radius:8px;line-height:1.6;font-size:13px}code{font-family:ui-monospace,Consolas,monospace}p code{background:#e9efef;padding:2px 5px;border-radius:3px;overflow-wrap:anywhere}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:14px;text-align:left}th,td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#eaf0ee}figure{margin:24px 0;background:var(--white);border:1px solid var(--line);border-radius:8px;padding:16px;overflow:auto}svg{width:100%;height:auto;display:block}figcaption,.note{font-size:13px;color:var(--muted);margin-top:10px}footer{padding:20px 0;color:var(--muted);border-top:1px solid var(--line);margin-top:48px}section{scroll-margin-top:20px}img{max-width:100%;height:auto}@media(max-width:600px){main{padding:12px 16px 40px}header{padding:32px 16px 24px}h2{font-size:22px}figure{padding:10px}figure svg{min-width:440px}th,td{min-width:110px}}@media print{body{background:#fff}header{background:#fff;color:var(--ink);padding:0}header p{color:var(--muted)}nav{display:none}main{max-width:none}figure,pre{break-inside:avoid}h2{break-after:avoid}}
-</style></head><body>
-<header><div class="inner"><div class="eyebrow">Engineering Journal · 技术实践</div><h1><!-- TITLE -->具体技术问题与解决方法</h1><div class="meta"><!-- META -->日期 · 技术标签 · 验证状态</div><p><!-- SUMMARY -->简述问题、方案、收益与限制。</p></div></header>
-<main><nav aria-label="文章目录"><!-- TOC --><a href="#context">背景</a><a href="#decision">决策演进</a><a href="#architecture">系统结构</a><a href="#implementation">核心实现</a><a href="#troubleshooting">困难与修正</a><a href="#validation">验证收益</a><a href="#learning">经验沉淀</a><a href="#evidence">证据</a></nav>
-<!-- BODY: Replace sections with the full Markdown article content. Escape all user-provided text. Render diagrams as offline SVG/CSS. -->
-<section id="context"><h2>01 / 背景与目标</h2><p>填写背景、约束与成功标准。</p></section>
-<section id="decision"><h2>02 / 决策演进</h2><p>填写关键转折。</p></section>
-<section id="architecture"><h2>03 / 系统结构</h2><p>填写架构说明和图。</p></section>
-<section id="implementation"><h2>04 / 核心技术实现</h2><p>填写代码与原理。</p></section>
-<section id="troubleshooting"><h2>05 / 困难与修正</h2><p>填写根因、调整与取舍。</p></section>
-<section id="validation"><h2>06 / 验证与收益</h2><p>填写证据与状态。</p></section>
-<section id="learning"><h2>07 / 经验沉淀</h2><p>填写适用边界、行动和复习问题。</p></section>
-<section id="evidence"><h2>08 / 证据与参考</h2><p>填写真实证据来源。</p></section>
-<footer>Tech Practice Journal · 个人工程知识库</footer></main></body></html>
+:root{color-scheme:light;--ink:#17293a;--muted:#536474;--line:#dce3e8;--accent:#176d73;--paper:#faf9f6;--white:#fff;--risk:#a65b18;--memory:#8a5a12}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.75 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+a{color:var(--accent);text-underline-offset:3px}
+header{padding:56px 24px 32px;background:#173846;color:#fff}
+header .inner,main{max-width:920px;margin:auto}
+header p{color:#d5e6e7;max-width:760px}
+h1{font-size:clamp(28px,5vw,46px);line-height:1.28;margin:12px 0 18px;letter-spacing:-.03em}
+h2{font-size:26px;line-height:1.4;margin:40px 0 12px;border-bottom:1px solid var(--line);padding-bottom:8px}
+h3{font-size:18px;margin:22px 0 8px}
+main{padding:8px 24px 72px}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
+.meta{font-size:13px;letter-spacing:.03em}
+nav{padding:8px 0 16px;border-bottom:1px solid var(--line)}
+nav a{display:inline-block;margin:4px 14px 4px 0;font-size:14px}
+.brief{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:4px 22px 18px;margin:22px 0 8px}
+.brief h2{border:0;margin-top:14px;padding-bottom:0}
+.memory{border-left:4px solid var(--memory);background:#fff8e8;margin:18px 0;padding:12px 16px}
+.memory p{margin:0}
+details.advanced{border:1px dashed #b7c4c8;border-radius:10px;padding:8px 16px 12px;margin:18px 0;background:#f3f6f7}
+details.advanced summary{cursor:pointer;color:var(--muted);font-weight:600}
+.callout{border-left:4px solid var(--accent);padding:12px 18px;background:#eaf3f1;margin:18px 0}
+.risk{border-color:var(--risk);background:#fff1df}
+.beginner{background:#f4f8f7;border-radius:12px;padding:4px 20px 12px;margin:12px 0 8px}
+.appendix h2{color:#3d5160}
+pre{overflow:auto;background:#182b36;color:#e7f2f3;padding:18px 20px;border-radius:8px;line-height:1.55;font-size:13px}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+p code,li code,td code{background:#e9efef;padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.table-wrap{overflow:auto;margin:12px 0 18px}
+table{width:100%;border-collapse:collapse;font-size:14px;text-align:left}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#eaf0ee}
+figure{margin:16px 0;background:var(--white);border:1px solid var(--line);border-radius:8px;padding:16px;overflow:auto}
+.brief figure{margin-bottom:0}
+svg{width:100%;height:auto;display:block}
+figcaption,.note{font-size:13px;color:var(--muted);margin-top:8px}
+ol.flow{display:flex;flex-wrap:wrap;gap:8px 0;list-style:none;padding:0;margin:0}
+ol.flow li{background:#eef4f5;border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:0 22px 8px 0;position:relative}
+ol.flow li:not(:last-child)::after{content:"→";position:absolute;right:-18px;top:7px;color:#547889}
+.footnotes{font-size:14px;color:var(--muted);border-top:1px solid var(--line);margin-top:28px;padding-top:8px}
+.fn{font-size:.72em;line-height:0;vertical-align:super}
+footer{padding:20px 0;color:var(--muted);border-top:1px solid var(--line);margin-top:36px}
+section{scroll-margin-top:16px}
+img{max-width:100%;height:auto}
+@media(max-width:600px){
+  main{padding:4px 16px 48px}
+  header{padding:32px 16px 24px}
+  h2{font-size:22px}
+  figure{padding:10px}
+  figure svg{min-width:520px}
+  th,td{min-width:120px}
+  ol.flow{display:block}
+  ol.flow li{margin:0 0 8px}
+  ol.flow li::after{content:none}
+}
+@media print{
+  body{background:#fff}
+  header{background:#fff;color:var(--ink);padding:0}
+  header p,.meta{color:var(--muted)}
+  nav{display:none}
+  main,.inner{max-width:none}
+  figure,pre,details.advanced,.memory{break-inside:avoid}
+  h2{break-after:avoid}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="inner">
+    <div class="eyebrow">Engineering Journal · 技术实践</div>
+    <h1><!-- TITLE -->读者能看懂的具体问题</h1>
+    <div class="meta"><!-- META -->日期 · 标签 · 验证状态</div>
+    <p><!-- SUMMARY -->一句说明主线现象、选定的做法，以及还不能说的部分。</p>
+  </div>
+</header>
+<main>
+<nav aria-label="文章目录">
+  <a href="#brief">三分钟读懂</a>
+  <a href="#phenomenon">现象</a>
+  <a href="#cause">病因</a>
+  <a href="#turn">转向</a>
+  <a href="#rejected">否掉的路</a>
+  <a href="#solution">做法</a>
+  <a href="#validation">验收</a>
+  <a href="#open">未解决</a>
+  <a href="#beginner">从哪里下手</a>
+  <a href="#appendix">附录</a>
+</nav>
+<!-- 按证据删节。没有否决证据就删除 #rejected。主线已解决就删除 #open。没有里程碑编号就不要编。 -->
+
+<section class="brief" id="brief">
+  <h2>三分钟读懂</h2>
+  <p><strong>这篇文章讲什么：</strong>主线现象，以及它后来变成了哪件工程上的事。</p>
+  <p><strong>你会学到：</strong>两条到四条后文确实会讲的内容。</p>
+  <figure>
+    <svg viewBox="0 0 640 160" role="img" aria-labelledby="overview-title">
+      <title id="overview-title">全流程示意：从上一步到下一步</title>
+      <defs>
+        <marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto">
+          <path d="M0 0 L8 4 L0 8 Z" fill="#547889"/>
+        </marker>
+      </defs>
+      <path d="M150 80 H250" fill="none" stroke="#547889" stroke-width="2" marker-end="url(#arrow)"/>
+      <path d="M400 80 H490" fill="none" stroke="#547889" stroke-width="2" marker-end="url(#arrow)"/>
+      <rect x="16" y="48" width="134" height="64" rx="8" fill="#eef4f5" stroke="#547889"/>
+      <rect x="258" y="48" width="142" height="64" rx="8" fill="#176d73"/>
+      <rect x="498" y="48" width="126" height="64" rx="8" fill="#eef4f5" stroke="#547889"/>
+      <g font-family="system-ui,sans-serif" font-size="15" text-anchor="middle">
+        <text x="83" y="76" fill="#17293a">机制名</text>
+        <text x="83" y="96" fill="#536474" font-size="12">类比，可删</text>
+        <text x="329" y="84" fill="#fff">下一步</text>
+        <text x="561" y="84" fill="#17293a">结果</text>
+      </g>
+    </svg>
+    <figcaption>图 1 · 这张图回答哪一个问题。类比不是系统里的真实部件时要写明。</figcaption>
+  </figure>
+</section>
+
+<section id="phenomenon">
+  <h2>用户看见了什么</h2>
+  <p>填写用户或调用方能指出的现象。首次出现的内部术语，当场用一句人话解释。</p>
+  <blockquote class="memory"><p>💡 记住这一条：只保留能对上上文证据的判断；没有就不写这张卡。</p></blockquote>
+</section>
+
+<section id="cause">
+  <h2>原因是怎么剥出来的</h2>
+  <p>填写从现象剥到原因的过程。两个容易混的名字用脚注分开，例如状态甲<sup class="fn"><a href="#fn-1">1</a></sup>。</p>
+</section>
+
+<section id="turn">
+  <h2>方案是怎么转过来的</h2>
+  <p>填写原来打算做什么、哪条证据推翻了它、于是转向哪里。对外写团队约定，不写「本次对话」。</p>
+</section>
+
+<section id="rejected">
+  <h2>被我们否掉的路</h2>
+  <p class="note">没有被证据否掉的候选时，删除整节，不要编造一行。</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>候选</th><th>看起来为什么好</th><th>被什么证据否掉</th></tr></thead>
+      <tbody>
+        <tr><td>候选名称</td><td>当时它省事或合理在哪里</td><td>证据，并注明状态</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section id="solution">
+  <h2>最后选定的做法</h2>
+  <p>填写职责、边界和数据流。开篇图已经回答的问题，这里用文字承接。</p>
+  <pre><code>// 示意代码（非项目原样）或真实片段。真实片段注明路径。
+// HTML 中必须转义 &lt; &gt; &amp;</code></pre>
+  <details class="advanced" open>
+    <summary>进阶：过密细节的标题（可跳过）</summary>
+    <p>填写不影响主线的机制。影响验收或风险的结论，先在本框外面写一句话。</p>
+  </details>
+</section>
+
+<section id="validation">
+  <h2>验收时能说什么</h2>
+  <p>填写范围、条件、结果和证据状态。实测与预期分开。测试环境的结果要同时写明还不能据此上线，除非另有上线证据。</p>
+</section>
+
+<section id="open">
+  <h2>还没解决的事</h2>
+  <div class="callout risk"><strong>主线仍未解决时保留本节。</strong>写现状、卡点和下一步。主线已解决就删除整节。</div>
+</section>
+
+<section class="beginner" id="beginner">
+  <h2>如果你是新手，应该从哪里下手</h2>
+  <p>步骤必须来自本文证据。某一组没有证据，就写明这篇没覆盖它。</p>
+  <h3>发现问题</h3>
+  <ol><li>指回前文现象的一步。</li></ol>
+  <h3>规划与选型</h3>
+  <ol><li>指回前文否决或约束的一步。</li></ol>
+  <h3>验收</h3>
+  <ol><li>指回前文验证状态的一步。</li></ol>
+</section>
+
+<section class="appendix" id="appendix">
+  <h2>附录</h2>
+  <h3>提交、文件与符号</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>主张</th><th>定位</th><th>状态</th></tr></thead>
+      <tbody><tr><td>判断</td><td>相对路径、符号或提交</td><td>已验证 / 用户陈述 / 推断 / 待验证</td></tr></tbody>
+    </table>
+  </div>
+  <h3>合并与验证记录</h3>
+  <p>没有就写无。不要把 lint 清单铺回正文。</p>
+  <div class="footnotes">
+    <p id="fn-1"><sup class="fn">1</sup> 两个易混名字分别表示什么。没有脚注就删除这段。</p>
+  </div>
+</section>
+
+<footer>Tech Practice Journal · 个人工程知识库</footer>
+</main>
+</body>
+</html>
