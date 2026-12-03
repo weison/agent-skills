@@ -25,7 +25,7 @@ In the original development conversation, ask your agent:
 
 > 使用 tech-practice-journal deep，结合本次对话、Git 变更与源码，生成图文并茂的技术实践复盘。
 
-During development, use `checkpoint` to preserve key decisions and failed attempts. Available modes: `journal`, `checkpoint`, `quick`, `deep`, `publish`. 默认 `journal` 按现象、病因、转向、方案、验收来写。只有明确要求验收记录时，才使用更密的技术附录形态，且不覆盖已有主稿。
+During development, use `checkpoint` to preserve key decisions and failed attempts. Available modes: `journal`, `checkpoint`, `quick`, `deep`, `publish`. 默认 `journal` 按现象、病因、转向、方案、验收来写。新手会卡住的专业名词在首次出现时附一句「（注释：……）」。只有明确要求验收记录时，才使用更密的技术附录形态，且不覆盖已有主稿。
 
 - [Skill instructions](skills/tech-practice-journal/SKILL.md)
 - [Example article (Markdown)](skills/tech-practice-journal/examples/websocket-example.md)

@@ -25,6 +25,7 @@ nav a{display:inline-block;margin:4px 14px 4px 0;font-size:14px}
 .brief h2{border:0;margin-top:14px;padding-bottom:0}
 .memory{border-left:4px solid var(--memory);background:#fff8e8;margin:18px 0;padding:12px 16px}
 .memory p{margin:0}
+.gloss{color:var(--muted);background:#eef3f4;border-radius:4px;padding:0 .3em;font-size:.92em}
 details.advanced{border:1px dashed #b7c4c8;border-radius:10px;padding:8px 16px 12px;margin:18px 0;background:#f3f6f7}
 details.advanced summary{cursor:pointer;color:var(--muted);font-weight:600}
 .callout{border-left:4px solid var(--accent);padding:12px 18px;background:#eaf3f1;margin:18px 0}
@@ -134,7 +135,7 @@ img{max-width:100%;height:auto}
         <text x="656" y="233" fill="#17293a" font-size="16">图库</text>
       </g>
     </svg>
-    <figcaption>图 1 · 回答「事件和快照从哪进来、谁来读」。类比只帮助记职责。示例里没有真实账本，部件是连接、快照接口、状态容器和三个视图。</figcaption>
+    <figcaption>图 1 · 回答「事件和快照从哪进来、谁来读」。WebSocket<span class="gloss">（注释：浏览器和服务端之间一条可以持续收消息的通道）</span>。快照<span class="gloss">（注释：某一时刻任务的完整状态）</span>。任务状态容器<span class="gloss">（注释：聊天、画布和图库共同读取的那一份进度）</span>。节点上的类比只帮助记职责，不是系统里的真实部件。</figcaption>
   </figure>
 </section>
 
@@ -142,15 +143,15 @@ img{max-width:100%;height:auto}
   <h2>用户看见了什么</h2>
   <p>假设一个 AI 生图页面同时有聊天、画布和图库。用户看见聊天已经写着「完成」，画布仍显示生成中。连接断开再连上之后，画布还可能停在断线前的进度。</p>
   <p>这是教学设定的主线现象，不是某次线上事故。</p>
-  <p>WebSocket 是浏览器和服务端之间一条可以持续收消息的连接。类比：电话还没挂，对方可以随时说话。快照是某一时刻任务的完整状态。类比：断线之后先对一次账，而不是只等后面新来的几句话。</p>
-  <p>界面文案里的「完成」，对应示意里的服务端状态 <code>succeeded</code><sup class="fn"><a href="#fn-1">1</a></sup>。</p>
+  <p>类比：WebSocket 像电话还没挂，对方可以随时说话。快照像断线之后先对一次账，而不是只等后面新来的几句话。</p>
+  <p>界面文案里的「完成」，对应示意里的服务端状态 <code>succeeded</code><span class="gloss">（注释：示意里表示任务已经结束的状态名）</span><sup class="fn"><a href="#fn-1">1</a></sup>。</p>
   <blockquote class="memory"><p>💡 记住这一条：先问是不是各记了一份状态，再问合并得准不准。</p></blockquote>
 </section>
 
 <section id="cause">
   <h2>原因是怎么剥出来的</h2>
   <p>示意里的诊断顺序是：先看谁在写状态，再看断线期间缺了什么，最后才碰到版本。</p>
-  <p>三个组件各自监听同一条连接，各自 <code>setState</code>。同一次完成可以在聊天和画布上各写一次，因为没有一份权威状态。类比：三个人各记一本账，对不上时无法知道该信哪一本。</p>
+  <p>三个组件各自监听同一条连接，各自 <code>setState</code><span class="gloss">（注释：组件把自己的一份界面状态写进去）</span>。同一次完成可以在聊天和画布上各写一次，因为没有一份权威状态。类比：三个人各记一本账，对不上时无法知道该信哪一本。</p>
   <p>断线期间的消息不会自动重放。只续订新消息，补不回窗口里已经发生的终态。若任务在断线时已经结束，后面不会再来一条「完成」。</p>
 </section>
 
@@ -200,7 +201,7 @@ img{max-width:100%;height:auto}
     </ol>
     <figcaption>图 2 · 回答「重连后先对账，还是先听新消息」。示意约定是先对账。</figcaption>
   </figure>
-  <p>单调版本指同一任务上只增不减的序号。类比：账页上的页码，旧页不能盖住新页。服务端若没有这种序号，下面的函数就不适用。</p>
+  <p>合并靠的是单调版本<span class="gloss">（注释：同一任务上只增不减的序号）</span>。类比：账页上的页码，旧页不能盖住新页。服务端若没有这种序号，下面的函数就不适用。</p>
   <p class="note">示意代码（非项目原样）：</p>
   <pre><code>function mergeTask(current: Task | undefined, incoming: Task) {
   if (current &amp;&amp; incoming.version &lt;= current.version) return current;
