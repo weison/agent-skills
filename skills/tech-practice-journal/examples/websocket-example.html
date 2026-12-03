@@ -1,20 +1,290 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>WebSocket 状态管理 · 技术实践手记示例</title>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>聊天说完成了，画布还在转 · 技术实践手记示例</title>
 <style>
-:root{color-scheme:light;--ink:#17293a;--muted:#536474;--line:#dce3e8;--accent:#176d73;--paper:#faf9f6;--white:#fff}*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.8 system-ui,-apple-system,"Microsoft YaHei",sans-serif}a{color:var(--accent);text-underline-offset:3px}header{padding:56px 24px 36px;background:#173846;color:#fff}header .inner,main{max-width:960px;margin:auto}header p{color:#d5e6e7;max-width:780px}h1{font-size:clamp(28px,5vw,48px);line-height:1.25;margin:12px 0 20px;letter-spacing:-.035em}h2{font-size:26px;line-height:1.4;margin:48px 0 16px;border-bottom:1px solid var(--line);padding-bottom:10px}h3{font-size:20px;margin-top:30px}main{padding:24px 24px 64px}.eyebrow{font-size:12px;letter-spacing:.15em;text-transform:uppercase;font-weight:750}.meta{font-size:13px;letter-spacing:.04em}nav{padding:16px 0 24px;border-bottom:1px solid var(--line)}nav a{display:inline-block;margin:4px 18px 4px 0;font-size:14px}.lead{font-size:19px;line-height:1.7}.callout{border-left:4px solid var(--accent);padding:12px 18px;background:#eaf3f1;margin:20px 0}.risk{border-color:#a65b18;background:#fff1df}pre{overflow:auto;background:#182b36;color:#e7f2f3;padding:20px;border-radius:8px;line-height:1.6;font-size:13px}code{font-family:ui-monospace,Consolas,monospace}p code{background:#e9efef;padding:2px 5px;border-radius:3px;overflow-wrap:anywhere}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;font-size:14px;text-align:left}th,td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top}th{background:#eaf0ee}figure{margin:24px 0;background:var(--white);border:1px solid var(--line);border-radius:8px;padding:16px;overflow:auto}svg{width:100%;height:auto;display:block}figcaption,.note{font-size:13px;color:var(--muted);margin-top:10px}footer{padding:20px 0;color:var(--muted);border-top:1px solid var(--line);margin-top:48px}section{scroll-margin-top:20px}img{max-width:100%;height:auto}@media(max-width:600px){main{padding:12px 16px 40px}header{padding:32px 16px 24px}h2{font-size:22px}figure{padding:10px}figure svg{min-width:440px}th,td{min-width:110px}}@media print{body{background:#fff}header{background:#fff;color:var(--ink);padding:0}header p{color:var(--muted)}nav{display:none}main{max-width:none}figure,pre{break-inside:avoid}h2{break-after:avoid}}
-</style></head><body>
-<header><div class="inner"><div class="eyebrow">Engineering Journal · 技术实践</div><h1><!-- TITLE -->从页面级 WebSocket 到任务级状态管理</h1><div class="meta"><!-- META -->教学示例 · WebSocket / 状态管理 · 未验证</div><p><!-- SUMMARY -->虚构案例：多个视图共用任务状态，重连后按版本合并快照。仅演示写作与图表样式，不代表任何真实项目。</p></div></header>
-<main><nav aria-label="文章目录"><!-- TOC --><a href="#context">背景</a><a href="#decision">决策演进</a><a href="#architecture">系统结构</a><a href="#implementation">核心实现</a><a href="#troubleshooting">困难与修正</a><a href="#validation">验证收益</a><a href="#learning">经验沉淀</a><a href="#evidence">证据</a></nav>
-<!-- BODY: Replace sections with the full Markdown article content. Escape all user-provided text. Render diagrams as offline SVG/CSS. -->
-<section id="context"><h2>01 / 背景与目标</h2><p>假设 AI 生图页面同时展示聊天、画布和图库。三个组件分别处理任务进度时，可能出现不同步。目标是统一状态来源，并在断线恢复后对齐服务端状态。</p></section>
-<section id="decision"><h2>02 / 决策演进</h2><div class="table-wrap"><table><thead><tr><th>假设方案</th><th>约束</th><th>调整</th></tr></thead><tbody><tr><td>各组件独立处理事件</td><td>状态可能分叉</td><td>提议统一任务状态容器</td></tr><tr><td>重连后仅继续监听</td><td>断线期间可能漏事件</td><td>提议拉取快照并按版本合并</td></tr></tbody></table></div><p class="note">示意决策，并非真实开发历史。</p></section>
-<section id="architecture"><h2>03 / 系统结构</h2><figure><svg viewBox="0 0 720 240" role="img" aria-labelledby="diagramtitle"><title id="diagramtitle">WebSocket 与快照 API 向统一容器提供数据，三个视图消费状态</title><defs><marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8 Z" fill="#547889"/></marker></defs><g fill="none" stroke="#547889" stroke-width="2" marker-end="url(#arrow)"><path d="M150 65 H210 V105 H268"/><path d="M150 175 H210 V135 H268"/><path d="M452 120 H490 V45 H560"/><path d="M452 120 H560"/><path d="M452 120 H490 V195 H560"/></g><g stroke="#547889" fill="#eef4f5"><rect x="10" y="40" width="140" height="50" rx="8"/><rect x="10" y="150" width="140" height="50" rx="8"/><rect x="560" y="20" width="145" height="50" rx="8"/><rect x="560" y="95" width="145" height="50" rx="8"/><rect x="560" y="170" width="145" height="50" rx="8"/></g><rect x="268" y="88" width="184" height="64" rx="9" fill="#176d73"/><g font-family="system-ui,sans-serif" font-size="16" text-anchor="middle" fill="#17293a"><text x="80" y="70">WebSocket</text><text x="80" y="180">快照 API</text><text x="360" y="125" fill="white">任务状态容器</text><text x="632" y="50">Chat</text><text x="632" y="125">Canvas</text><text x="632" y="200">Gallery</text></g></svg><figcaption>图 1 · 示意架构：统一输入与状态，多个视图消费。</figcaption></figure><p>状态容器统一接收事件与快照，视图读取派生状态。版本比较需服务端提供同任务、可比较的单调版本。</p></section>
-<section id="implementation"><h2>04 / 核心技术实现</h2><p class="note">示意 TypeScript（非项目原样）：</p><pre><code>function mergeTask(current: Task | undefined, incoming: Task) {
+:root{color-scheme:light;--ink:#17293a;--muted:#536474;--line:#dce3e8;--accent:#176d73;--paper:#faf9f6;--white:#fff;--risk:#a65b18;--memory:#8a5a12}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.75 system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+a{color:var(--accent);text-underline-offset:3px}
+header{padding:56px 24px 32px;background:#173846;color:#fff}
+header .inner,main{max-width:920px;margin:auto}
+header p{color:#d5e6e7;max-width:760px}
+h1{font-size:clamp(28px,5vw,46px);line-height:1.28;margin:12px 0 18px;letter-spacing:-.03em}
+h2{font-size:26px;line-height:1.4;margin:40px 0 12px;border-bottom:1px solid var(--line);padding-bottom:8px}
+h3{font-size:18px;margin:22px 0 8px}
+main{padding:8px 24px 72px}
+.eyebrow{font-size:12px;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
+.meta{font-size:13px;letter-spacing:.03em}
+nav{padding:8px 0 16px;border-bottom:1px solid var(--line)}
+nav a{display:inline-block;margin:4px 14px 4px 0;font-size:14px}
+.brief{background:var(--white);border:1px solid var(--line);border-radius:12px;padding:4px 22px 18px;margin:22px 0 8px}
+.brief h2{border:0;margin-top:14px;padding-bottom:0}
+.memory{border-left:4px solid var(--memory);background:#fff8e8;margin:18px 0;padding:12px 16px}
+.memory p{margin:0}
+.gloss{color:var(--muted);background:#eef3f4;border-radius:4px;padding:0 .3em;font-size:.92em}
+details.advanced{border:1px dashed #b7c4c8;border-radius:10px;padding:8px 16px 12px;margin:18px 0;background:#f3f6f7}
+details.advanced summary{cursor:pointer;color:var(--muted);font-weight:600}
+.callout{border-left:4px solid var(--accent);padding:12px 18px;background:#eaf3f1;margin:18px 0}
+.risk{border-color:var(--risk);background:#fff1df}
+.beginner{background:#f4f8f7;border-radius:12px;padding:4px 20px 12px;margin:12px 0 8px}
+.appendix h2{color:#3d5160}
+pre{overflow:auto;background:#182b36;color:#e7f2f3;padding:18px 20px;border-radius:8px;line-height:1.55;font-size:13px}
+code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}
+p code,li code,td code{background:#e9efef;padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.table-wrap{overflow:auto;margin:12px 0 18px}
+table{width:100%;border-collapse:collapse;font-size:14px;text-align:left}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+th{background:#eaf0ee}
+figure{margin:16px 0;background:var(--white);border:1px solid var(--line);border-radius:8px;padding:16px;overflow:auto}
+.brief figure{margin-bottom:0}
+svg{width:100%;height:auto;display:block}
+figcaption,.note{font-size:13px;color:var(--muted);margin-top:8px}
+ol.flow{display:flex;flex-wrap:wrap;gap:8px 0;list-style:none;padding:0;margin:0}
+ol.flow li{background:#eef4f5;border:1px solid var(--line);border-radius:8px;padding:8px 12px;margin:0 22px 8px 0;position:relative}
+ol.flow li:not(:last-child)::after{content:"→";position:absolute;right:-18px;top:7px;color:#547889}
+.footnotes{font-size:14px;color:var(--muted);border-top:1px solid var(--line);margin-top:28px;padding-top:8px}
+.fn{font-size:.72em;line-height:0;vertical-align:super}
+footer{padding:20px 0;color:var(--muted);border-top:1px solid var(--line);margin-top:36px}
+section{scroll-margin-top:16px}
+img{max-width:100%;height:auto}
+@media(max-width:600px){
+  main{padding:4px 16px 48px}
+  header{padding:32px 16px 24px}
+  h2{font-size:22px}
+  figure{padding:10px}
+  figure svg{min-width:640px}
+  th,td{min-width:120px}
+  ol.flow{display:block}
+  ol.flow li{margin:0 0 8px}
+  ol.flow li::after{content:none}
+}
+@media print{
+  body{background:#fff}
+  header{background:#fff;color:var(--ink);padding:0}
+  header p,.meta{color:var(--muted)}
+  nav{display:none}
+  main,.inner{max-width:none}
+  figure,pre,details.advanced,.memory{break-inside:avoid}
+  h2{break-after:avoid}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="inner">
+    <div class="eyebrow">Engineering Journal · 虚构教学示例</div>
+    <h1>聊天说完成了，画布还在转</h1>
+    <div class="meta">教学示例 · WebSocket / 状态管理 · 未验证</div>
+    <p>虚构案例：三个区域各记一份生图进度，示意里收成一个任务状态容器。只演示写法，不代表任何真实项目，也没有实测数据。</p>
+  </div>
+</header>
+<main>
+<nav aria-label="文章目录">
+  <a href="#brief">三分钟读懂</a>
+  <a href="#phenomenon">现象</a>
+  <a href="#cause">病因</a>
+  <a href="#turn">转向</a>
+  <a href="#rejected">否掉的路</a>
+  <a href="#solution">做法</a>
+  <a href="#validation">验收</a>
+  <a href="#open">未解决</a>
+  <a href="#beginner">从哪里下手</a>
+  <a href="#appendix">附录</a>
+</nav>
+
+<section class="brief" id="brief">
+  <h2>三分钟读懂</h2>
+  <p><strong>这篇文章讲什么：</strong>生图页面上聊天、画布和图库各记一份进度，断线之后画布会停在旧状态。示意里把三份进度收成一个任务状态容器。</p>
+  <p><strong>你会学到：</strong>先抓住用户看得见的不一致，再决定状态放在哪；省事的候选怎样被同一条失败场景否掉；没跑测试时，验收应该怎么写。</p>
+  <figure>
+    <svg viewBox="0 0 760 280" role="img" aria-labelledby="diagram-title">
+      <title id="diagram-title">WebSocket 与快照进入同一个任务状态容器，聊天、画布和图库只读这份状态</title>
+      <defs>
+        <marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="4" orient="auto">
+          <path d="M0 0 L8 4 L0 8 Z" fill="#547889"/>
+        </marker>
+      </defs>
+      <g fill="none" stroke="#547889" stroke-width="2" marker-end="url(#arrow)">
+        <path d="M188 72 H230 V140 H268"/>
+        <path d="M188 206 H230 V180 H268"/>
+        <path d="M492 150 H530 V52 H568"/>
+        <path d="M492 150 H568"/>
+        <path d="M492 150 H530 V228 H568"/>
+      </g>
+      <g stroke="#547889" fill="#eef4f5">
+        <rect x="16" y="36" width="172" height="72" rx="8"/>
+        <rect x="16" y="170" width="172" height="72" rx="8"/>
+        <rect x="568" y="24" width="176" height="56" rx="8"/>
+        <rect x="568" y="112" width="176" height="56" rx="8"/>
+        <rect x="568" y="200" width="176" height="56" rx="8"/>
+      </g>
+      <rect x="268" y="108" width="224" height="84" rx="10" fill="#176d73"/>
+      <g font-family="system-ui,sans-serif" text-anchor="middle">
+        <text x="102" y="68" fill="#17293a" font-size="16">WebSocket</text>
+        <text x="102" y="90" fill="#536474" font-size="13">实时传话</text>
+        <text x="102" y="202" fill="#17293a" font-size="16">快照 API</text>
+        <text x="102" y="224" fill="#536474" font-size="13">对一次账</text>
+        <text x="380" y="146" fill="#fff" font-size="16">任务状态容器</text>
+        <text x="380" y="168" fill="#d5e6e7" font-size="13">唯一记账本</text>
+        <text x="656" y="57" fill="#17293a" font-size="16">聊天</text>
+        <text x="656" y="145" fill="#17293a" font-size="16">画布</text>
+        <text x="656" y="233" fill="#17293a" font-size="16">图库</text>
+      </g>
+    </svg>
+    <figcaption>图 1 · 回答「事件和快照从哪进来、谁来读」。WebSocket<span class="gloss">（注释：浏览器和服务端之间一条可以持续收消息的通道）</span>。快照<span class="gloss">（注释：某一时刻任务的完整状态）</span>。任务状态容器<span class="gloss">（注释：聊天、画布和图库共同读取的那一份进度）</span>。节点上的类比只帮助记职责，不是系统里的真实部件。</figcaption>
+  </figure>
+</section>
+
+<section id="phenomenon">
+  <h2>用户看见了什么</h2>
+  <p>假设一个 AI 生图页面同时有聊天、画布和图库。用户看见聊天已经写着「完成」，画布仍显示生成中。连接断开再连上之后，画布还可能停在断线前的进度。</p>
+  <p>这是教学设定的主线现象，不是某次线上事故。</p>
+  <p>类比：WebSocket 像电话还没挂，对方可以随时说话。快照像断线之后先对一次账，而不是只等后面新来的几句话。</p>
+  <p>界面文案里的「完成」，对应示意里的服务端状态 <code>succeeded</code><span class="gloss">（注释：示意里表示任务已经结束的状态名）</span><sup class="fn"><a href="#fn-1">1</a></sup>。</p>
+  <blockquote class="memory"><p>💡 记住这一条：先问是不是各记了一份状态，再问合并得准不准。</p></blockquote>
+</section>
+
+<section id="cause">
+  <h2>原因是怎么剥出来的</h2>
+  <p>示意里的诊断顺序是：先看谁在写状态，再看断线期间缺了什么，最后才碰到版本。</p>
+  <p>三个组件各自监听同一条连接，各自 <code>setState</code><span class="gloss">（注释：组件把自己的一份界面状态写进去）</span>。同一次完成可以在聊天和画布上各写一次，因为没有一份权威状态。类比：三个人各记一本账，对不上时无法知道该信哪一本。</p>
+  <p>断线期间的消息不会自动重放。只续订新消息，补不回窗口里已经发生的终态。若任务在断线时已经结束，后面不会再来一条「完成」。</p>
+</section>
+
+<section id="turn">
+  <h2>方案是怎么转过来的</h2>
+  <p>最省事的想法是继续让每个组件自己听。它被开篇那条现象否掉了：同一次完成，两个区域可以各写各的。</p>
+  <p>示意里还打算过「重连后只续订」。它省在不用加接口。断线窗口里任务已经结束时，后续没有事件可听，画布会一直转。因此转向另一条团队约定：重连成功后先拉快照，再按版本合并进同一个容器，而不是只续订。</p>
+  <p class="note">这里没有实测数据。否决来自教学设定的失败场景，状态都是示例/假设。</p>
+</section>
+
+<section id="rejected">
+  <h2>被我们否掉的路</h2>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>候选</th><th>看起来为什么好</th><th>被什么证据否掉</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>三个组件各自监听</td>
+          <td>改动落在各组件里，不用动公共层</td>
+          <td>示例/假设：同一次完成可以在聊天和画布上各写一次，没有同一份状态可核对</td>
+        </tr>
+        <tr>
+          <td>重连后只续订事件</td>
+          <td>不用新的快照接口</td>
+          <td>示例/假设：断线期间若任务已结束，不会再有事件，画布停在旧进度</td>
+        </tr>
+        <tr>
+          <td>用消息到达顺序当版本</td>
+          <td>不用服务端提供版本字段</td>
+          <td>示例/假设：旧快照可以比新事件更晚到达，到达时间不是任务顺序</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="note">这三行都是示意，不是实测，也没有性能数字。示例里没有两套实现的同条件速度对照，所以这里不写谁更快。真实文章里，如果候选只是猜测、拿不出证据，就删掉整节。这里保留，只为展示表格长什么样。</p>
+</section>
+
+<section id="solution">
+  <h2>最后选定的做法</h2>
+  <p>状态容器接收 WebSocket 事件和快照，聊天、画布和图库只读它派生出来的状态。谁和谁相连，见图 1。重连之后的顺序是另一个问题：</p>
+  <figure>
+    <ol class="flow">
+      <li>重连成功</li>
+      <li>拉取该任务快照</li>
+      <li>版本更旧则丢弃</li>
+      <li>三个区域读同一份状态</li>
+    </ol>
+    <figcaption>图 2 · 回答「重连后先对账，还是先听新消息」。示意约定是先对账。</figcaption>
+  </figure>
+  <p>合并靠的是单调版本<span class="gloss">（注释：同一任务上只增不减的序号）</span>。类比：账页上的页码，旧页不能盖住新页。服务端若没有这种序号，下面的函数就不适用。</p>
+  <p class="note">示意代码（非项目原样）：</p>
+  <pre><code>function mergeTask(current: Task | undefined, incoming: Task) {
   if (current &amp;&amp; incoming.version &lt;= current.version) return current;
   return incoming;
-}</code></pre><p>仅适用于完整任务对象、同一任务 ID 且版本严格递增的场景；增量事件不能直接套用整体替换。</p></section>
-<section id="troubleshooting"><h2>05 / 困难与修正</h2><div class="callout risk"><strong>潜在竞态</strong>：重连后旧快照可能晚于新事件到达。</div><p>示意方案按版本拒绝旧更新；如果服务端没有版本字段，需要另行设计协议，不能简单比较客户端到达时间。</p></section>
-<section id="validation"><h2>06 / 验证与收益</h2><p><strong>预期收益：</strong>减少重复状态维护、降低视图不一致风险。未实测。</p><p>建议测试旧快照覆盖、重复事件、断线期间终态变化。</p></section>
-<section id="learning"><h2>07 / 经验沉淀</h2><div class="callout"><strong>规律：</strong>状态同步需要明确权威来源与更新顺序。</div><p>适用：存在多个消费者的异步任务；不适用：服务端不提供必要版本语义时直接使用此合并算法。下次先确认协议再设计状态机。</p></section>
-<section id="evidence"><h2>08 / 证据与参考</h2><p>所有内容均为虚构教学示例，无实际 Git、代码或运行证据。</p></section>
-<footer>Tech Practice Journal · 个人工程知识库</footer></main></body></html>
+}</code></pre>
+  <p>它只适用于完整任务对象、同一个任务 ID，且版本严格递增。增量事件不能直接套用整对象替换。</p>
+  <p>正文需要记住的边界：旧快照可能比新事件晚到，后到的那份不能赢。细节在下面，可以跳过。</p>
+  <details class="advanced" open>
+    <summary>进阶：旧快照为什么会晚到（可跳过）</summary>
+    <p>快照请求发出之后，一条版本更新的事件可能先到达容器。若仍按「后写入的覆盖先写入的」处理，晚到的旧快照会把画布打回断线前。示意里的比较只看版本号，不看到达时间。服务端没有单调版本时，这段比较没有意义，需要先改协议，而不是在客户端用时钟凑一个顺序。</p>
+  </details>
+</section>
+
+<section id="validation">
+  <h2>验收时能说什么</h2>
+  <p>预期收益是少维护三份状态，从而降低「聊天已完成、画布仍在转」这种不一致。未实测。状态是待验证。</p>
+  <p>建议以后补的测试有三条：旧快照晚到、重复事件、断线期间任务进入终态。这些测试即使将来通过，也只说明这三条用例。不能据此写成可以上线。</p>
+  <p>示例没有两套方案的同条件耗时对照，这里不写快慢。</p>
+</section>
+
+<section id="open">
+  <h2>还没解决的事</h2>
+  <div class="callout risk">开篇那条现象，只在「服务端提供单调版本」这个前提下有示意方案。服务端没有版本字段时怎么合并，本文没有解决。下一步是先核对协议。到达时间不能拿来顶替版本号。</div>
+  <p>本示例也没有测试执行记录，不能写成已验收。</p>
+  <blockquote class="memory"><p>💡 记住这一条：没有单调版本时，不用到达时间假装有顺序。</p></blockquote>
+</section>
+
+<section class="beginner" id="beginner">
+  <h2>如果你是新手，应该从哪里下手</h2>
+  <p>下面的步骤只从这篇示意的设定来。它讲的是多视图状态同步，不是检索或其他主题；换一篇文章要按那篇的证据重写。</p>
+  <h3>发现问题</h3>
+  <ol>
+    <li>固定一条用户能指出来的不一致：聊天已是「完成」，画布仍在转。先不改监听代码。</li>
+    <li>列出谁在记状态。三个组件各自 <code>setState</code> 时，问题在「有几份账」。</li>
+  </ol>
+  <h3>规划与选型</h3>
+  <ol>
+    <li>每个看起来省事的候选，都用这条失败场景试一次：各自监听、只续订、用到达时间排序。场景能打中的，记进否决表。</li>
+    <li>先确认服务端有没有单调版本，再写合并函数。没有版本字段，就不选「按版本拒绝旧快照」。</li>
+  </ol>
+  <h3>验收</h3>
+  <ol>
+    <li>没跑测试就写成未实测，并留下要补的用例：旧快照晚到、重复事件、断线期间进入终态。</li>
+    <li>没有同条件对照，就不写性能结论。用例通过以后，仍然单独写还不能上线的部分。</li>
+  </ol>
+  <p>适用：多个视图消费同一条异步任务，且服务端能提供可比较的版本。不适用：服务端没有版本语义时，直接套用本文的合并函数。</p>
+  <p>这篇没覆盖线上灰度和容量测试。这里不从别的复盘借步骤来补。</p>
+</section>
+
+<section class="appendix" id="appendix">
+  <h2>附录</h2>
+  <h3>提交、文件与符号</h3>
+  <p>本示例无真实仓库。表只演示附录的位置，不填造哈希或路径。</p>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>主张</th><th>定位</th><th>状态</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>三个组件各自记状态时，同一次完成可以对不上</td>
+          <td>正文的教学设定</td>
+          <td>示例/假设</td>
+        </tr>
+        <tr>
+          <td>重连后先拉快照，再按版本合并</td>
+          <td>正文的团队约定（示意）</td>
+          <td>示例/假设</td>
+        </tr>
+        <tr>
+          <td><code>mergeTask</code> 按版本拒绝旧对象</td>
+          <td>正文示意代码，非项目原样</td>
+          <td>示例/假设</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+  <h3>合并与验证记录</h3>
+  <p>无。没有 lint 结果，也没有测试命令输出。</p>
+  <div class="footnotes">
+    <p id="fn-1"><sup class="fn">1</sup> <code>succeeded</code> 是示意里的服务端状态名，「完成」是用户在界面上看见的字。教学示例把二者设成同一终态。真实项目里它们可能不是同义词，要单独核对后再混用。</p>
+  </div>
+</section>
+
+<footer>Tech Practice Journal · 虚构教学示例，无真实 Git 或运行证据</footer>
+</main>
+</body>
+</html>
