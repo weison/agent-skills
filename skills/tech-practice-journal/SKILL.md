@@ -2,7 +2,7 @@
 name: tech-practice-journal
 description: 将一次真实的 AI 协作开发、技术探索、功能交付、架构调整、性能优化或故障排查沉淀为图文并茂的个人技术实践文章。默认写成有工程背景的新手也能顺着读的叙事复盘（现象、病因、转向、方案、验收、教训），证据与提交索引放在同一篇附录，而不是里程碑流水账。用户要求技术实践记录、开发复盘、技术沉淀、技术博客、学习笔记、总结实现过程、记录踩坑与技术决策时使用；也支持记录开发中的关键决策（checkpoint），以及用户明确要求的验收记录。不用于普通代码实现、仅写发布说明或未经实践的纯概念教程。
 metadata:
-  version: '1.1.1'
+  version: '1.2.0'
 ---
 
 # Tech Practice Journal | 技术实践手记
@@ -59,6 +59,8 @@ metadata:
 
 每张图回答一个具体问题。通常使用架构/流程图、时序图、状态机、决策对比表中有价值的类型，简单任务不堆图。开篇全流程已说明的关系，后文不重复贴同一张图。复杂图必须配合真实模块名和文字解释。
 
+封面、场景插画等位图不由本 skill 生成。用户要求配图或封面时，文章写完后交给 article-illustrator（未安装就说明，不用 SVG 冒充）。生图会把提示词发给外部服务并可能产生费用，用户没要求时不主动配图。
+
 Markdown 是唯一内容源，使用 Mermaid 与相对图片路径。HTML 是同一内容的阅读版，使用 [assets/article-template.html](assets/article-template.html) 的版式，可按内容改布局。图表优先内联 SVG 或纯 HTML/CSS，禁止依赖 CDN 才能显示关键图。真实截图只在有来源、可合法读取且已脱敏时使用；没有截图就绘制准确示意图并标识，不伪造产品界面或监控结果。代码保留足够上下文，避免整文件粘贴；伪代码必须标明。
 
 ### E. 验证与交付
@@ -78,6 +80,7 @@ docs/tech-journal/
     article.md                           # 主稿。默认是叙事版
     article.html                         # journal / deep 的离线阅读版
     assets/                              # 仅必要的脱敏本地素材
+    illustrations/                       # 用户要求配图时由 article-illustrator 生成
     checkpoints.md                       # 有记录时保留
     article.acceptance.md                # 用户明确另要验收记录，或要求把旧验收稿留底
     article.acceptance.html              # 同上，需要 HTML 时才写
