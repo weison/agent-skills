@@ -1,0 +1,33 @@
+# article-illustrator 配置示例
+# 复制到以下任一位置后按需修改（第一个存在的生效）：
+#   项目：.agent-skills/article-illustrator/config.yaml
+#   用户：~/.config/agent-skills/article-illustrator/config.yaml
+# 配置只是推荐值，出图前仍会向用户确认，除非用户明确说「直接生成」。
+# 不要在这里写 API Key，Key 只放在环境变量 OPENAI_API_KEY 里。
+
+# auto：宿主自带工具优先，没有再用 image-gen
+# host：固定用宿主自带工具
+# image-gen：固定用 OpenAI API（精确尺寸、指定模型、费用可追溯）
+# ask：每次都问
+preferred_image_backend: auto
+
+# 配图范围：cover-only | cover-plus | per-section
+default_scope: cover-plus
+
+# 风格与配色，取值见 references/prompt-guide.md
+style: editorial-flat
+palette: calm
+
+cover_aspect_ratio: "16:9"
+section_aspect_ratio: "4:3"
+
+# 只对 image-gen 生效
+openai_model: gpt-image-2.5-flare
+quality: medium        # 草稿 medium，定稿可改 high
+image_format: webp     # webp | png | jpeg
+
+# 并发数。OpenAI 低等级账号频繁 429 时调小
+batch_size: 2
+
+# 相对文章所在目录
+output_dir: illustrations

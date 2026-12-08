@@ -1,4 +1,4 @@
-# Tech Practice Journal 1.1.1
+# Tech Practice Journal 1.2.0
 
 面向 AI 协作开发的个人技术实践手记。标准 Agent Skills 目录，无需安装第三方 Skill 或运行脚本。默认中文输出。
 
@@ -22,6 +22,7 @@ Windows 的 `~` 对应 PowerShell `$HOME`。macOS/Linux 使用终端 `~`。如�
 - `使用 tech-practice-journal quick，只做 Markdown 速记。`
 - `使用 tech-practice-journal publish，将本次记录另存为脱敏公开版。`
 - `使用 tech-practice-journal，这篇只要验收记录，不要另写一篇叙事全文。`
+- `使用 tech-practice-journal 写完后，用 article-illustrator 配一张封面。`（需另装 [article-illustrator](../article-illustrator/)）
 
 在 Codex 中可通过技能选择器或 `$tech-practice-journal` 调用（若客户端支持）；Cursor 中通过 `/` 菜单选择；Claude Code 可尝试 `/tech-practice-journal`。优先在实现功能的原会话中调用。如果换会话，需提供相关记录、commit 范围或 checkpoint。Skill 不会自行获取不可访问的聊天历史，也不会自动保存过程。
 
