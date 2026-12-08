@@ -11,7 +11,8 @@
 # ask：每次都问
 preferred_image_backend: auto
 
-# 配图范围：cover-only | cover-plus | per-section
+# 位图范围的偏好（不控制正文精确图解，也不是授权）：cover-only | cover-plus | per-section
+# per-section 是位图候选上限，不代表每节必须配一张。
 default_scope: cover-plus
 
 # 风格与配色，取值见 references/prompt-guide.md
