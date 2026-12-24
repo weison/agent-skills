@@ -1,5 +1,9 @@
 # Changelog
 
+## character-consistency 1.0.0
+
+- 新增人物一致性 skill，涵盖角色参考图筛选、静帧与视频提示词模板、关键帧验收，以及五官漂移、服装变色等问题的排查步骤。
+
 ## article-illustrator 1.1.0 / tech-practice-journal 1.3.0
 
 - 从核心机制、反馈分支和易混边界识别配图机会，按正文锚点记录新增、复用与未覆盖。

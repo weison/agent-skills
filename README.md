@@ -10,6 +10,7 @@ A personal collection of reusable Agent Skills for AI-assisted software engineer
 | [tech-practice-journal](skills/tech-practice-journal/) | Convert real development experience into evidence-based Markdown and offline HTML articles. 将真实开发过程沉淀为图文并茂、新手也能顺着读的技术实践文章。默认一篇叙事版，证据放在文末附录。 |
 | [article-illustrator](skills/article-illustrator/) | Plan visuals around reader difficulties: inline diagrams for mechanisms, optional raster covers and scenes. 按读者卡点规划与验收正文图解；封面与场景位图使用可选生图后端。 |
 | [image-gen](skills/image-gen/) | Zero-dependency Node CLI that generates images with the OpenAI Images API and returns JSON. 调用 OpenAI 生图的零依赖 CLI：负责「谁来画」，输出路径可控、退出码明确。 |
+| [character-consistency](skills/character-consistency/) | Keep a character’s appearance consistent across AI images and videos. 筛选角色参考图，编写静帧与视频提示词，排查五官漂移、服装变色等问题。 |
 
 ## Installation / 安装
 
@@ -19,6 +20,8 @@ Install from `weison/agent-skills`:
 npx skills add weison/agent-skills -s tech-practice-journal -g -a codex cursor claude-code
 # 需要配图时再装这两个；image-gen 需要 Node 18+ 和环境变量 OPENAI_API_KEY
 npx skills add weison/agent-skills -s article-illustrator image-gen -g -a codex cursor claude-code
+# 需要在多张图片或视频镜头中保持人物一致时安装
+npx skills add weison/agent-skills -s character-consistency -g -a codex cursor claude-code
 ```
 
 Or copy the skill directories under `skills/` to your agent's skills directory. See each skill's README for details.
