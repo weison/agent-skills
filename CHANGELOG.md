@@ -1,5 +1,9 @@
 # Changelog
 
+## wangchu-reporting
+
+- 从 [Terencesun/wangchu-reporting](https://github.com/Terencesun/wangchu-reporting/commit/5d2741693ce07ba105699e88fb6892b6486cb43f) 同步王处汇报法，支持按听众和目的撰写述职、年终总结与项目复盘稿，附带离线校验脚本和评分样例。
+
 ## character-consistency 1.0.0
 
 - 新增人物一致性 skill，涵盖角色参考图筛选、静帧与视频提示词模板、关键帧验收，以及五官漂移、服装变色等问题的排查步骤。
